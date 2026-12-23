@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafío digital 5S</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #152a3c;
+    background: #f7f5ed;
+    --paper: #fffef9;
+    --line: #d8dfd8;
+    --muted: #48606b;
+    --teal: #115d55;
+    --mint: #e2efe6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1050px; margin: auto; padding: clamp(16px, 3vw, 36px); }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(1.9rem, 5vw, 3.4rem); letter-spacing: -.045em; line-height: 1.05; }
+  h2 { font-size: clamp(1.4rem, 4vw, 2rem); letter-spacing: -.025em; }
+  p { line-height: 1.55; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #05796a; outline-offset: 3px; }
+  button:disabled { cursor: default; }
+  .masthead { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .mark { background: var(--teal); color: white; border-radius: 11px; padding: 9px 11px; font-weight: 800; line-height: 1; }
+  .eyebrow { color: var(--teal); font-weight: 750; font-size: .76rem; letter-spacing: .11em; text-transform: uppercase; }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: clamp(16px, 3vw, 32px); }
+  .intro { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(18px, 4vw, 44px); align-items: center; }
+  .intro p, .summary > p, .result > p, .round-meta p { color: var(--muted); margin-top: 9px; }
+  .rounds { background: var(--mint); border-radius: 14px; padding: 8px 16px; margin: 0; list-style: none; }
+  .rounds li { display: grid; grid-template-columns: 2.1rem 1fr; gap: 8px; padding: 10px 0; align-items: baseline; }
+  .rounds li + li { border-top: 1px solid #c8ded2; }
+  .rounds span { color: var(--teal); font-size: .83rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .rounds small { display: block; color: var(--muted); margin-top: 2px; }
+  .action { display: inline-block; border: 1px solid transparent; color: white; background: var(--teal); padding: 11px 17px; border-radius: 10px; font-weight: 700; }
+  .action:hover { background: #08463f; }
+  .secondary { color: var(--teal); background: var(--paper); border-color: var(--line); }
+  .secondary:hover { background: var(--mint); }
+  .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .round-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+  .round-meta p { margin-top: 4px; }
+  .round-meter { height: 5px; background: var(--mint); border-radius: 8px; overflow: hidden; }
+  .round-meter span { display: block; height: 100%; background: var(--teal); transform-origin: left; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 0; }
+  .metrics div { background: #eff4ef; border-radius: 9px; padding: 7px 10px; }
+  .metrics dt { font-size: .76rem; color: var(--muted); }
+  .metrics dd { margin: 0; font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+  #time[data-low="true"] { color: #943d2f; }
+  .feedback { min-height: 2.3rem; padding: 6px 0; font-size: .86rem; color: var(--muted); }
+  .feedback[data-error="true"] { color: #943d2f; }
+  .board { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; background: #f2f3eb; border: 1px solid var(--line); padding: 8px; border-radius: 12px; }
+  .grouped { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .tray { min-width: 0; background: #f2f3eb; border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+  .tray h3 { margin: 2px 0 3px; font-size: .74rem; color: var(--teal); text-align: center; }
+  .tray-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+  .tile, .empty { min-height: clamp(34px, 5vh, 46px); min-width: 0; }
+  .tile { padding: 0; display: grid; place-items: center; background: transparent; color: inherit; border: 1px solid transparent; border-radius: 8px; font-size: clamp(.94rem, 2.8vw, 1.36rem); font-weight: 720; touch-action: manipulation; }
+  .tile span { display: block; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--angle, 0deg)); font-size: calc(1em * var(--scale, 1)); pointer-events: none; }
+  .tile:hover:not(:disabled) { background: var(--paper); border-color: #c1d5c8; }
+  .tile.found { background: #daece0; color: #1b5d51; }
+  .tile.wrong { background: #f6e1da; color: #943d2f; }
+  .result { margin-top: 12px; padding: 15px; background: var(--mint); border-radius: 12px; }
+  .result .actions { margin-top: 12px; }
+  .score-list { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 11px; }
+  .score-line { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .score-line b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .track { height: 9px; background: var(--mint); border-radius: 6px; position: relative; }
+  .track span { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
+  .track::after { content: ""; position: absolute; inset-block: -2px; left: 80%; border-left: 2px solid #203746; }
+  .reflection { background: var(--mint); padding: 15px; border-radius: 12px; }
+  .reflection p { margin-top: 5px; }
+  .reflection details { margin-top: 9px; }
+  .reflection summary { font-weight: 700; color: var(--teal); cursor: pointer; }
+  dialog { width: min(420px, calc(100% - 32px)); color: inherit; }
+  dialog::backdrop { background: #152a3c80; }
+  @media (max-width: 610px) {
+    .intro { grid-template-columns: 1fr; }
+    .masthead { margin-bottom: 12px; }
+    .round-head { align-items: start; }
+    .round-head .secondary { font-size: .83rem; padding: 7px 9px; }
+    .board { padding: 3px; gap: 0; }
+    .grouped { gap: 3px; }
+    .tray { padding: 2px; }
+    .tray-grid { gap: 0; }
+    .tile { border-radius: 5px; }
+  }
+  @media (max-width: 380px) {
+    main { padding-inline: 8px; }
+    #game { padding-inline: 8px; }
+  }
+@media(min-width:740px){main:has(#game:not([hidden])){padding:12px}body:has(#game:not([hidden])) .masthead{display:none}#game{padding:16px 24px}#game .round-head{margin-bottom:6px}#game .metrics{margin-top:6px}}</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <span class="mark" aria-hidden="true">5S</span>
+    <p class="eyebrow">Cultura 5S · Actividad práctica</p>
+  </header>
+  <section class="panel intro" id="intro" aria-labelledby="title">
+    <div>
+      <h1 id="title" tabindex="-1">Desafío digital 5S</h1>
+      <p>Encuentra los números del <strong>1 al 50</strong>, en orden y sin saltos. Tendrás <strong>40 segundos</strong> en cada ronda.</p>
+      <p>Compara cuántos encuentras a medida que cambia el tablero. Toma <strong>40 de 50 (80 %)</strong> como meta de referencia.</p>
+      <div class="actions"><button class="action" id="begin" type="button">Preparar primera ronda</button></div>
+    </div>
+    <ol class="rounds" aria-label="Las cuatro rondas">
+      <li><span>01</span><div><strong>Caos</strong><small>Números dispersos.</small></div></li>
+      <li><span>02</span><div><strong>Clasificar</strong><small>Retira lo innecesario.</small></div></li>
+      <li><span>03</span><div><strong>Ordenar</strong><small>Asigna una bandeja a cada grupo.</small></div></li>
+      <li><span>04</span><div><strong>Limpiar</strong><small>Corrige las irregularidades.</small></div></li>
+    </ol>
+  </section>
+
+  <section class="panel" id="game" hidden aria-labelledby="round-title">
+    <div class="round-head">
+      <div class="round-meta">
+        <div class="eyebrow" id="round-label"></div>
+        <h2 id="round-title" tabindex="-1"></h2>
+        <p id="round-description"></p>
+      </div>
+      <button class="action secondary" id="reset" type="button">Reiniciar</button>
+    </div>
+    <div id="ready">
+      <div class="actions"><button class="action" id="start" type="button">Iniciar 40 segundos</button></div>
+    </div>
+    <div id="play" hidden>
+      <div class="round-meter" aria-hidden="true"><span id="meter"></span></div>
+      <dl class="metrics">
+        <div><dt>Tiempo restante</dt><dd id="time">40 s</dd></div>
+        <div><dt>Busca el</dt><dd id="target">1</dd></div>
+        <div><dt>Encontrados</dt><dd id="score">0 / 50</dd></div>
+      </dl>
+      <p class="feedback" id="feedback" role="status"></p>
+      <div id="board" aria-label="Tablero de números" role="group"></div>
+    </div>
+    <div class="result" id="round-result" hidden>
+      <h3 id="round-result-title" tabindex="-1"></h3>
+      <p id="round-result-score"></p>
+      <p id="round-result-note"></p>
+      <div class="actions"><button class="action" id="next-round" type="button"></button></div>
+    </div>
+  </section>
+
+  <section class="panel summary" id="summary" hidden aria-labelledby="summary-title">
+    <h2 id="summary-title" tabindex="-1">Tus resultados</h2>
+    <p>Compara los números encontrados en 40 segundos. La marca en cada barra indica la meta de referencia del 80 %.</p>
+    <ol class="score-list" id="scores"></ol>
+    <p id="comparison"></p>
+    <div class="reflection">
+      <h3>Lleva el resultado a tu área</h3>
+      <p>¿Qué tarea se haría más fácil al retirar lo innecesario, ordenar y corregir irregularidades? ¿Cómo estandarizarías y mantendrías esa mejora?</p>
+      <details><summary>Ver un ejemplo</summary><p><strong>4S · Estandarizar.</strong> Define y señaliza dónde va cada herramienta. <strong>5S · Mantener con Disciplina.</strong> Revisa ese estándar al cerrar el turno y corrige lo que esté fuera de lugar.</p></details>
+    </div>
+    <div class="actions"><button class="action secondary" id="again" type="button">Volver a jugar</button></div>
+  </section>
+  <dialog class="panel" id="reset-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title">¿Reiniciar el desafío?</h2>
+    <p>Se perderán las rondas de este intento. El reloj sigue corriendo mientras decides.</p>
+    <div class="actions">
+      <button class="action secondary" id="cancel-reset" type="button" autofocus>Seguir jugando</button>
+      <button class="action" id="confirm-reset" type="button">Reiniciar desafío</button>
+    </div>
+  </dialog>
+  <noscript>Activa JavaScript para jugar el desafío.</noscript>
+</main>
+<script>
+  "use strict";
+  const secondsPerRound = 40;
+  const goal = 50;
+  const rounds = [
+    {title: "Caos", description: "El tablero mezcla los números de la tarea con otros que sobran.", lesson: "Usa este resultado como punto de partida para comparar las siguientes rondas."},
+    {title: "Clasificar", description: "Se retiraron los números del 51 al 60. Los demás siguen en su lugar.", lesson: "Clasificar reduce la cantidad de elementos entre los que tienes que buscar."},
+    {title: "Ordenar", description: "Los números están en cinco bandejas de diez valores. Algunos siguen repetidos.", lesson: "Ordenar te permite buscar dentro de una sola bandeja según el número que necesitas."},
+    {title: "Limpiar", description: "Cada número aparece una sola vez y todos tienen el mismo tamaño y orientación.", lesson: "Limpiar elimina irregularidades que pueden hacerte perder tiempo al buscar."}
+  ];
+  // The manual's pictured board (p. 66) has one 21, despite the list on p. 67.
+  const duplicates = [12, 14, 18, 22, 25, 27, 31, 35, 40];
+  const range = (first, count) => Array.from({length: count}, (_, i) => first + i);
+
+  function shuffle(values) {
+    const shuffled = [...values];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  function tiles(values, slots) {
+    const entries = values.map(value => ({value, duplicate: false}));
+    for (const value of duplicates.filter(value => values.includes(value))) {
+      entries.push({value, duplicate: true});
+    }
+    return shuffle([...entries, ...Array(slots - entries.length).fill(null)]);
+  }
+
+  const byId = id => document.getElementById(id);
+  const intro = byId("intro");
+  const game = byId("game");
+  const ready = byId("ready");
+  const play = byId("play");
+  const board = byId("board");
+  const summary = byId("summary");
+  const feedback = byId("feedback");
+  const roundResult = byId("round-result");
+  const resetDialog = byId("reset-dialog");
+  const nextRound = byId("next-round");
+  const time = byId("time");
+  const meter = byId("meter");
+  let phase = "intro";
+  let round = 0;
+  let expected = 1;
+  let deadline;
+  let timer;
+  let scattered;
+  let trays;
+  let results = [];
+
+  function newAttempt() {
+    scattered = tiles(range(1, 60), 70);
+    trays = range(0, 5).map(index => tiles(range(index * 10 + 1, 10), 14));
+    round = 0;
+    results = [];
+    prepareRound();
+  }
+
+  function prepareRound() { window.parent.postMessage({tipo:"tablero"},"*");
+    phase = "ready";
+    intro.hidden = true;
+    game.hidden = false;
+    roundResult.hidden = true;
+    play.hidden = true;
+    ready.hidden = false;
+    byId("round-label").textContent = "Ronda " + (round + 1) + " de 4";
+    byId("round-title").textContent = rounds[round].title;
+    byId("round-description").textContent = rounds[round].description;
+    byId("round-title").focus();
+  }
+
+  function addTiles(container, entries) {
+    entries.forEach((entry, index) => {
+      if (!entry || (round === 1 && entry.value > 50) || (round === 3 && entry.duplicate)) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.setAttribute("aria-hidden", "true");
+        container.append(empty);
+        return;
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "tile";
+      button.dataset.value = entry.value;
+      const label = document.createElement("span");
+      label.textContent = entry.value;
+      if (round < 3) {
+        button.style.setProperty("--x", ((index * 5 % 7) - 3) + "px");
+        button.style.setProperty("--y", ((index * 7 % 9) - 4) + "px");
+        button.style.setProperty("--angle", (round === 0 ? index * 13 % 43 - 21 : 0) + "deg");
+        button.style.setProperty("--scale", 0.76 + (index * 3 % 7) * 0.085);
+      }
+      button.append(label);
+      container.append(button);
+    });
+  }
+
+  function drawBoard() {
+    board.replaceChildren();
+    board.className = round < 2 ? "board" : "grouped";
+    if (round < 2) {
+      addTiles(board, scattered);
+      return;
+    }
+    trays.forEach((entries, index) => {
+      const tray = document.createElement("section");
+      tray.className = "tray";
+      const label = document.createElement("h3");
+      label.textContent = (index * 10 + 1) + "–" + ((index + 1) * 10);
+      const cells = document.createElement("div");
+      cells.className = "tray-grid";
+      addTiles(cells, entries);
+      tray.append(label, cells);
+      board.append(tray);
+    });
+  }
+
+  function updateScore() {
+    byId("target").textContent = expected <= goal ? expected : "—";
+    byId("score").textContent = (expected - 1) + " / " + goal;
+  }
+
+  function updateClock() {
+    const remaining = Math.max(0, deadline - performance.now());
+    const seconds = Math.ceil(remaining / 1000);
+    time.textContent = seconds + " s";
+    time.dataset.low = seconds <= 10;
+    meter.style.transform = "scaleX(" + remaining / (secondsPerRound * 1000) + ")";
+    if (remaining === 0) finishRound(false);
+  }
+
+  function startRound() { window.parent.postMessage({tipo:"tablero"},"*");
+    if (phase !== "ready") return;
+    drawBoard();
+    phase = "playing";
+    expected = 1;
+    updateScore();
+    feedback.dataset.error = false;
+    feedback.textContent = "Selecciona los números en orden, empezando por el 1.";
+    ready.hidden = true;
+    play.hidden = false;
+    deadline = performance.now() + secondsPerRound * 1000;
+    timer = setInterval(updateClock, 80);
+    updateClock();
+    board.querySelector(".tile").focus({preventScroll: true});
+  }
+
+  function handleSelection(event) {
+    const tile = event.target.closest(".tile");
+    if (!tile || phase !== "playing" || tile.disabled) return;
+    if (performance.now() >= deadline) {
+      updateClock();
+      return;
+    }
+    board.querySelector(".wrong")?.classList.remove("wrong");
+    const found = Number(tile.dataset.value);
+    if (found !== expected) {
+      tile.classList.add("wrong");
+      feedback.dataset.error = true;
+      feedback.textContent = "Busca el " + expected + " antes de continuar.";
+      return;
+    }
+    const keyboardTiles = event.detail === 0 ? Array.from(board.querySelectorAll(".tile")) : [];
+    for (const match of board.querySelectorAll('[data-value="' + found + '"]')) {
+      match.disabled = true;
+      match.classList.add("found");
+    }
+    expected++;
+    updateScore();
+    if (expected > goal) {
+      finishRound(true);
+      return;
+    }
+    feedback.dataset.error = false;
+    feedback.textContent = "Correcto. Ahora busca el " + expected + ".";
+    if (keyboardTiles.length) {
+      const next = keyboardTiles.slice(keyboardTiles.indexOf(tile) + 1).find(item => !item.disabled);
+      (next || keyboardTiles.find(item => !item.disabled))?.focus({preventScroll: true});
+    }
+  }
+
+  function finishRound(completed) {
+    if (phase !== "playing") return;
+    phase = "round-result";
+    clearInterval(timer);
+    const score = expected - 1;
+    results.push(score);
+    play.hidden = true;
+    roundResult.hidden = false;
+    byId("round-result-title").textContent = completed ? "Secuencia completa" : "Tiempo cumplido";
+    byId("round-result-score").textContent = score + " de 50 números · " + (score * 2) + " %";
+    byId("round-result-note").textContent = rounds[round].lesson;
+    nextRound.textContent = round === rounds.length - 1 ? "Ver resultados" : "Preparar siguiente ronda";
+    byId("round-result-title").focus();
+  }
+
+  function showSummary() {
+    phase = "summary";
+    game.hidden = true;
+    summary.hidden = false;
+    const scores = byId("scores");
+    scores.replaceChildren();
+    results.forEach((score, index) => {
+      const row = document.createElement("li");
+      row.innerHTML = '<div class="score-line"><span></span><b></b></div><div class="track" aria-hidden="true"><span></span></div>';
+      row.querySelector(".score-line span").textContent = (index + 1) + ". " + rounds[index].title;
+      row.querySelector("b").textContent = score + " / 50 · " + (score * 2) + " %";
+      row.querySelector(".track span").style.width = (score * 2) + "%";
+      scores.append(row);
+    });
+    const first = results[0];
+    const last = results[results.length - 1];
+    const meta = last >= 40 ? "Alcanzaste la meta de referencia en la última ronda." : "La meta de referencia es encontrar 40 números.";
+    byId("comparison").textContent = "En Caos encontraste " + first + " y en Limpiar, " + last + ". " + meta;
+    byId("summary-title").focus();
+    window.parent.postMessage({tipo: "desafio-completo"}, "*");
+  }
+
+  function resetAttempt() {
+    clearInterval(timer);
+    phase = "intro";
+    results = [];
+    board.replaceChildren();
+    summary.hidden = true;
+    game.hidden = true;
+    intro.hidden = false;
+    byId("title").focus();
+  }
+
+  byId("begin").addEventListener("click", newAttempt);
+  byId("start").addEventListener("click", startRound);
+  byId("reset").addEventListener("click", () => {
+    if (phase === "playing") {
+      resetDialog.returnValue = "";
+      resetDialog.showModal();
+    } else {
+      resetAttempt();
+    }
+  });
+  resetDialog.addEventListener("close", () => {
+    if (resetDialog.returnValue === "restart") resetAttempt();
+    else if (phase === "round-result") byId("round-result-title").focus();
+  });
+  byId("cancel-reset").addEventListener("click", () => resetDialog.close());
+  byId("confirm-reset").addEventListener("click", () => resetDialog.close("restart"));
+  byId("again").addEventListener("click", resetAttempt);
+  board.addEventListener("click", handleSelection);
+  nextRound.addEventListener("click", () => {
+    if (phase !== "round-result") return;
+    if (round === rounds.length - 1) {
+      showSummary();
+    } else {
+      round++;
+      prepareRound();
+    }
+  });
+</script>
+</body>
+</html>
+

@@ -1,0 +1,11 @@
+CULTURA 5S PARA OPERARIOS   |   MÓDULO 1
+Demostración local para reunión. Uso interno.
+
+1. Extrae todo el ZIP en una carpeta local. Si ya tienes la carpeta, abre index.html en Microsoft Edge de escritorio. No requiere red ni instalación. Para proyectar, usa F11.
+2. En Presentación se ven las diez piezas de la oferta. Accesos directos abre los dos videos, el desafío y el piloto. Las otras seis piezas son vistas previas. Los 55 minutos son el tiempo previsto de la oferta.
+3. En cada video, debajo del reproductor, consulta o descarga el extracto PDF. El índice y los separadores indican las páginas originales. El manual completo queda fuera del paquete.
+4. En Desafío digital 5S elige Pantalla completa y prepara la primera ronda. Inicia el reloj cuando estés listo. Encuentra 1, 2, 3... en orden. Compara el resultado tras cuatro rondas. Esc permite salir de pantalla completa.
+5. Abre la simulación en su propia pestaña. Pulsa Comenzar 1S para ver la planta. Requiere WebGL 2 y almacenamiento habilitado. La partida y el acta pertenecen al piloto. Vuelve a la pestaña del curso para confirmar manualmente la finalización solo si terminaste.
+6. Participante recorre las cuatro experiencias disponibles. Los videos se marcan al finalizar y la actividad al mostrar los resultados. Los dos modos conservan avances locales independientes en el mismo perfil y ruta. La simulación comparte la partida en ambos modos. Reiniciar avance del portal no la borra. Para ensayar desde cero usa otro perfil.
+
+El archivo de entrada y las subcarpetas deben mantenerse juntos. SharePoint puede almacenar el ZIP para descarga. No se ha publicado ni probado en un LMS.
